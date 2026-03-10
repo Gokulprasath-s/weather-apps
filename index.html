@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Application</title>
+    <style>
+        /* Add CSS styles for formatting the weather information */
+    </style>
+</head>
+
+<body>
+    <h1>Weather Information</h1>
+    <!-- Add a form for user input -->
+    <form id="location-form">
+        <label for="location">Enter a city name (and optionally, a country code,
+            separated by a comma):</label>
+        <input type="text" id="location" name="location" required>
+        <button type="submit">Get Weather</button>
+    </form>
+    <!-- Weather information will be displayed here -->
+    <div id="weather-info">
+        <!-- Weather data will be displayed here -->
+    </div>
+    <script>
+        const weatherInfoDiv = document.getElementById('weather-info');
+        const locationInput = document.getElementById('location');
+        const apiKey = 'f4906f865b631341d0f3fbf49114de36';
+
+        document.getElementById('location-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const location = locationInput.value;
+            weatherInfoDiv.innerHTML = '<p>Loading...</p>';
+
+            try {
+                const response = await fetch(
+                    `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(location)}&appid=${apiKey}`
+                );
+                const data = await response.json();
+
+                if (response.ok) {
+                    const tempCelsius = (data.main.temp - 273.15).toFixed(2);
+                    weatherInfoDiv.innerHTML = `
+                        <p><strong>City:</strong> ${data.name}</p>
+                        <p><strong>Temperature:</strong> ${tempCelsius}°C</p>
+                        <p><strong>Weather:</strong> ${data.weather[0].description}</p>
+                    `;
+                } else {
+                    weatherInfoDiv.innerHTML = `<p>Error: ${data.message || 'Location not found.'}</p>`;
+                }
+            } catch (error) {
+                weatherInfoDiv.innerHTML = '<p>Error: Could not fetch weather data. Please try again.</p>';
+            }
+        });
+    </script>
+</body>
+
+</html>
